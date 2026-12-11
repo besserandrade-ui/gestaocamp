@@ -69,6 +69,21 @@ summary{cursor:pointer;font:600 22px "Teko",sans-serif;letter-spacing:1px;text-t
 .reel.res{flex-direction:row;gap:18px;font:600 24px "Teko",sans-serif;letter-spacing:1px;text-transform:uppercase}
 .reel .atk{color:var(--ac)}.reel .def{color:#5bd1ff}
 .reel.pop{animation:pop .7s ease-out,glow 1.2s ease-in-out 2}
+.whw{position:relative;width:280px;height:300px;margin:0 auto}
+.wh{width:260px;height:260px;margin:30px 10px 0;display:block;will-change:transform}
+.pt{position:absolute;left:50%;top:6px;margin-left:-14px;width:28px;height:40px;z-index:3;filter:drop-shadow(0 3px 4px #000);transform-origin:50% 6px}
+.pt.kick{animation:kick .12s ease-out}
+.ld{animation:blk .45s steps(2) infinite}
+.sdw{flex-direction:column;align-items:center;text-align:center}
+.reel.res{position:relative}
+.def2{color:#5b9bff}
+.cf{position:absolute;left:50%;top:50%;pointer-events:none}
+.cf i{position:absolute;font-style:normal;font-size:24px;opacity:0;animation:cfly 1.6s ease-out forwards}
+.cf i:nth-child(1){--x:-150px;--y:-60px}.cf i:nth-child(2){--x:-90px;--y:-90px}.cf i:nth-child(3){--x:-40px;--y:-70px}.cf i:nth-child(4){--x:0px;--y:-100px}.cf i:nth-child(5){--x:50px;--y:-75px}.cf i:nth-child(6){--x:100px;--y:-95px}.cf i:nth-child(7){--x:150px;--y:-60px}.cf i:nth-child(8){--x:20px;--y:-50px}
+@keyframes cfly{0%{opacity:1;transform:translate(0,0) scale(.4)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(240deg) scale(1.3)}}
+@keyframes kick{0%{transform:rotate(-24deg)}100%{transform:rotate(0)}}
+@keyframes blk{0%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.ld,.pt.kick,.cf i{animation:none}}
 @keyframes slot{0%{transform:translateY(-10px);opacity:.25}50%{opacity:1}100%{transform:translateY(10px);opacity:.25}}
 @keyframes cas{0%{box-shadow:0 0 14px var(--gd),inset 0 0 14px #ffd16655;border-color:var(--gd)}100%{box-shadow:0 0 22px var(--ac),inset 0 0 14px #ff465566;border-color:var(--ac)}}
 @keyframes pop{0%{transform:scale(.5);opacity:0}60%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
@@ -218,17 +233,35 @@ function lineG(k){var t=tm(k),q=ser(k),mn=vmaps(k),mp=S.m[k].mp||[],c3=(q.w[0]==
  return h}
 var SPIN={},LAST='';
 function rnd(n){return typeof crypto!=='undefined'&&crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(1))[0]%n:Math.floor(Math.random()*n)}
+var WH={},AC=null,MUTE=false;
+function wheelSvg(id,t){var C=130,P=[];function X(r,a){return(C+r*Math.sin(a*Math.PI/180)).toFixed(2)}function Y(r,a){return(C-r*Math.cos(a*Math.PI/180)).toFixed(2)}
+ var h='<svg viewBox="0 0 260 260" class="wh" id="wh-'+id+'" style="transform:rotate('+(WH[id]?ang(id).a:0)+'deg)"><circle cx="130" cy="130" r="127" fill="#3a2a05" stroke="#ffd166" stroke-width="3"/>';
+ for(var i=0;i<12;i++){var a0=i*30,a1=a0+30,col=i%2?'#2d7dff':'#ff4655',nm=(tn(t[i%2])||'').slice(0,11);
+  h+='<path d="M130 130 L'+X(108,a0)+' '+Y(108,a0)+' A108 108 0 0 1 '+X(108,a1)+' '+Y(108,a1)+' Z" fill="'+col+'" stroke="#0a0f14" stroke-width="1.5"/>';
+  h+='<g transform="rotate('+(a0+15-90)+' 130 130)"><text x="158" y="134" font-size="11" font-weight="700" fill="#fff" font-family="Rajdhani,sans-serif">'+esc(nm.toUpperCase())+'</text></g>'}
+ for(var j=0;j<24;j++)h+='<circle class="ld" cx="'+X(118,j*15)+'" cy="'+Y(118,j*15)+'" r="3.4" fill="#ffe9a8" style="animation-delay:'+(j%2?'.25s':'0s')+'"/>';
+ return h+'<circle cx="130" cy="130" r="20" fill="#ffd166" stroke="#0a0f14" stroke-width="3"/><text x="130" y="136" text-anchor="middle" font-size="18">🎯</text></svg>'}
 function sideBox(k){var t=tm(k),m=S.m[k],names=vmaps(k);if(!names.length)return'<div class="mu" style="margin-top:8px">Conclua o veto para sortear quem começa atacando em cada mapa.</div>';
  m.sides=m.sides||[null,null,null,null,null];
- return'<div class="sd"><div class="lb">🎰 Sorteio de lado</div>'+names.map(function(mp,i){var s=m.sides[i],id=k+'-'+i,body;
-  if(SPIN[id])body='<div class="reel spin"><small>Quem ataca primeiro?</small><b id="rl-'+id+'" class="sl">...</b></div>';
-  else if(s==null)body='<button class="btn" onclick="spin(\''+k+'\','+i+')">🎰 Sortear lado</button>';
-  else body='<div class="reel res'+(LAST===id?' pop':'')+'"><span class="atk">⚔️ '+esc(tn(t[s]))+' ataca</span><span class="def">🛡️ '+esc(tn(t[1-s]))+' defende</span></div><button class="btn s" onclick="unspin(\''+k+'\','+i+')">Refazer</button>';
-  return'<div class="sdr"><div class="sdm">Mapa '+(i+1)+' · '+mp+'</div>'+body+'</div>'}).join('')+'<div class="mu">Os lados trocam depois do 12º round.</div></div>'}
-function spin(k,i){var id=k+'-'+i;if(SPIN[id])return;SPIN[id]=1;var t=tm(k),res=rnd(2),n=0,tot=26;render();
- (function step(){var el=document.getElementById('rl-'+id);
-  if(n<tot){var cur=(res+tot-n)%2;if(el)el.innerHTML='⚔️ '+esc(tn(t[cur]));n++;setTimeout(step,50+n*n*.55)}
-  else{SPIN[id]=0;var m=S.m[k];m.sides=m.sides||[null,null,null,null,null];m.sides[i]=res;LAST=id;save();render();setTimeout(function(){LAST=''},2000)}})()}
+ return'<div class="sd"><div class="lb">🎰 Roleta de lado <button class="btn s" style="margin:0 0 0 8px" onclick="MUTE=!MUTE;render()">'+(MUTE?'🔇':'🔊')+'</button></div>'+names.map(function(mp,i){var s=m.sides[i],id=k+'-'+i,body,cl='sdr';
+  if(SPIN[id]){cl+=' sdw';body='<div class="whw"><svg class="pt" id="pt-'+id+'" viewBox="0 0 28 40"><path d="M14 40 L2 8 Q14 0 26 8 Z" fill="#ffd166" stroke="#0a0f14" stroke-width="2"/></svg>'+wheelSvg(id,t)+'</div><div class="mu">Girando a roleta... <span class="atk">vermelho</span> = '+esc(tn(t[0]))+' · <span class="def2">azul</span> = '+esc(tn(t[1]))+'</div>'}
+  else if(s==null)body='<button class="btn" onclick="spin(\''+k+'\','+i+')">🎰 Girar roleta</button>';
+  else body='<div class="reel res'+(LAST===id?' pop':'')+'">'+(LAST===id?'<span class="cf"><i>🎉</i><i>✨</i><i>🪙</i><i>⭐</i><i>🎉</i><i>🪙</i><i>✨</i><i>⭐</i></span>':'')+'<span class="atk">⚔️ '+esc(tn(t[s]))+' ataca</span><span class="def">🛡️ '+esc(tn(t[1-s]))+' defende</span></div><button class="btn s" onclick="unspin(\''+k+'\','+i+')">Refazer</button>';
+  return'<div class="'+cl+'"><div class="sdm">Mapa '+(i+1)+' · '+mp+'</div>'+body+'</div>'}).join('')+'<div class="mu">Os lados trocam depois do 12º round.</div></div>'}
+function plan(res){var idx=2*rnd(6)+res,u=5+Math.random()*20,phi=idx*30+u,turns=6+rnd(3);return{idx:idx,to:turns*360+(360-phi)}}
+function ease(x){return 1-Math.pow(1-x,4)}
+function ang(id){var w=WH[id],p=Math.min(1,(performance.now()-w.t0)/w.dur);return{a:w.to*ease(p),p:p}}
+function beep(f,d,v){if(MUTE||!AC)return;try{var o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.value=v||.03;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function fan(){if(MUTE||!AC)return;[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.18,.05)},i*140)})}
+function frame(id){var w=WH[id];if(!w)return;var q=ang(id),el=document.getElementById('wh-'+id);if(el)el.style.transform='rotate('+q.a+'deg)';
+ var seg=Math.floor(((360-(q.a%360))%360)/30);
+ if(seg!==w.last){if(w.last>=0){beep(880,.03);var pt=document.getElementById('pt-'+id);if(pt&&pt.classList){pt.classList.remove('kick');void pt.offsetWidth;pt.classList.add('kick')}}w.last=seg}
+ if(q.p<1)requestAnimationFrame(function(){frame(id)});else finish(id)}
+function finish(id){var w=WH[id],m=S.m[w.k];m.sides=m.sides||[null,null,null,null,null];m.sides[w.i]=w.res;SPIN[id]=0;LAST=id;delete WH[id];fan();save();render();setTimeout(function(){LAST=''},2500)}
+function spin(k,i){var id=k+'-'+i;if(SPIN[id])return;var res=rnd(2),p=plan(res);
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+ var rm=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+ WH[id]={t0:performance.now(),dur:rm?1800:6500,to:p.to,k:k,i:i,res:res,last:-1};SPIN[id]=1;render();frame(id)}
 function unspin(k,i){var m=S.m[k];if(m.sides)m.sides[i]=null;save();render()}
 function render(){var ae=document.activeElement,id=ae&&ae.id,ss=ae&&ae.selectionStart,y=window.scrollY,T=table();
  var rows=G.map(function(g,i){return'<tr><td>'+(i+1)+'</td><td>'+lineG(g[0])+'</td><td>'+btn(g[0])+vbtn(g[0])+'</td></tr>'+(OPEN['v'+g[0]]?'<tr><td colspan="3">'+veto(g[0])+'</td></tr>':'')+(OPEN[g[0]]?'<tr><td colspan="3">'+stats(g[0])+'</td></tr>':'')}).join('');
